@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSL/TLS証明書 一括チェッカー</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">INTERNAL CERTIFICATE INSPECTOR</p>
+      <h1>SSL/TLS証明書 一括チェッカー</h1>
+      <p class="lead">1行に1URLを入力すると、複数サイトの証明書をまとめて確認します。入力値と結果は保存しません。</p>
+    </header>
+
+    <section class="panel input-panel" aria-labelledby="input-title">
+      <div class="section-heading">
+        <div>
+          <span class="step">01</span>
+          <h2 id="input-title">調査対象</h2>
+        </div>
+        <div class="header-meta"><span id="sessionUser">認証確認中</span><span id="lineCount" class="counter">0 / 100</span></div>
+      </div>
+      <label class="sr-only" for="urls">URL一覧</label>
+      <textarea id="urls" rows="9" spellcheck="false" placeholder="https://www.example.com&#10;example.org&#10;subdomain.example.net:8443"></textarea>
+      <div class="actions">
+        <button id="checkButton" class="primary" type="button">一括チェック</button>
+        <button id="sampleButton" class="secondary" type="button">サンプル入力</button>
+        <button id="clearButton" class="text-button" type="button">クリア</button>
+      </div>
+      <p class="note">ポート指定がなければ443へ接続します。プライベート、ローカル、予約済みIPアドレスは既定で拒否します。</p>
+    </section>
+
+    <section id="runStatus" class="run-status hidden" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div>
+        <strong>証明書を確認中です</strong>
+        <span>接続先の応答により、最大1分程度かかる場合があります。</span>
+      </div>
+    </section>
+
+    <section id="resultsSection" class="hidden" aria-labelledby="results-title">
+      <div class="section-heading result-heading">
+        <div>
+          <span class="step">02</span>
+          <h2 id="results-title">調査結果</h2>
+        </div>
+        <button id="csvButton" class="secondary" type="button">CSVを保存</button>
+      </div>
+
+      <div class="summary-grid">
+        <article><span>対象</span><strong id="totalCount">0</strong></article>
+        <article class="ok-card"><span>正常</span><strong id="okCount">0</strong></article>
+        <article class="warn-card"><span>注意</span><strong id="warningCount">0</strong></article>
+        <article class="error-card"><span>エラー</span><strong id="errorCount">0</strong></article>
+      </div>
+
+      <div class="panel filters">
+        <label>CA推定
+          <select id="caFilter"><option value="">すべて</option></select>
+        </label>
+        <label>ステータス
+          <select id="statusFilter">
+            <option value="">すべて</option>
+            <option value="ok">正常</option>
+            <option value="warning">注意</option>
+            <option value="error">エラー</option>
+          </select>
+        </label>
+        <label>期限
+          <select id="expiryFilter">
+            <option value="">すべて</option>
+            <option value="30">30日以内</option>
+            <option value="60">60日以内</option>
+            <option value="90">90日以内</option>
+          </select>
+        </label>
+        <label>絞り込み
+          <input id="textFilter" type="search" placeholder="URL・Issuerで検索">
+        </label>
+      </div>
+
+      <p id="visibleCount" class="visible-count"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>URL / ホスト</th>
+              <th>CA推定</th>
+              <th>Issuer</th>
+              <th>有効期限</th>
+              <th>残日数</th>
+              <th>ステータス</th>
+              <th>詳細</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <strong>確認対象について</strong>
+      <span>社内規程上の許可があるドメインだけを調査してください。CA欄は提示されたリーフ証明書のIssuerから推定しています。</span>
+    </footer>
+  </main>
+
+  <dialog id="detailDialog">
+    <div class="dialog-header">
+      <h2>証明書の詳細</h2>
+      <button id="closeDialog" type="button" aria-label="閉じる">×</button>
+    </div>
+    <dl id="detailList"></dl>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
